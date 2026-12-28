@@ -10,7 +10,8 @@ type Reply = { status?: number; body?: unknown; raw?: string; headers?: Record<s
 function fakeFetch(replies: Reply[]) {
   const calls: { url: string; key?: string }[] = [];
   const fn = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
-    calls.push({ url: String(url), key: (init?.headers as Record<string, string>)["X-API-Key"] });
+    const headers = (init?.headers ?? {}) as Record<string, string>;
+    calls.push({ url: String(url), key: headers["X-API-Key"] });
     const reply = replies.shift();
     if (!reply) throw new Error("unexpected request");
     if (reply instanceof Error) throw reply;
