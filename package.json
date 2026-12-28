@@ -1,0 +1,56 @@
+{
+  "name": "@prokizzle/playa-data",
+  "version": "0.1.0",
+  "description": "Unofficial typed client for the Burning Man Project's public API: events, art, camps and mutant vehicles, validated, size-bounded, with an optional stale-on-error cache.",
+  "license": "MIT",
+  "author": "Nick Prokesch",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prokizzle/playa-data.git"
+  },
+  "homepage": "https://github.com/prokizzle/playa-data#readme",
+  "bugs": "https://github.com/prokizzle/playa-data/issues",
+  "keywords": [
+    "playa",
+    "events",
+    "art",
+    "camps",
+    "api-client",
+    "cache",
+    "zod"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "biome check .",
+    "prepublishOnly": "pnpm run build"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^22.0.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
