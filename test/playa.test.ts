@@ -72,6 +72,24 @@ describe("PlayaClient", () => {
     expect(network).toMatchObject({ code: "network", message: "API request failed" });
   });
 
+  it("times out under fake timers and reports code timeout", async () => {
+    vi.useFakeTimers();
+    try {
+      const hang = vi.fn(
+        (_url: string | URL | Request, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+          }),
+      );
+      const client = new PlayaClient({ apiKey: "k", fetch: hang as unknown as typeof fetch, timeoutMs: 1000 });
+      const outcome = expect(client.list("art", 2025)).rejects.toMatchObject({ code: "timeout" });
+      await vi.advanceTimersByTimeAsync(1000);
+      await outcome;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("refuses an empty API key", () => {
     expect(() => new PlayaClient({ apiKey: "" })).toThrow(PlayaApiError);
   });

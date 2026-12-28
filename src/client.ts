@@ -72,20 +72,28 @@ export class PlayaClient {
     const detail = typeof lookup === "string";
     const path = detail ? `/api/${resource}/${encodeURIComponent(lookup)}` : `/api/${resource}?year=${lookup}`;
     let response: Response;
+    // A plain timer rather than AbortSignal.timeout(), so fake timers in callers' tests control it.
+    const controller = new AbortController();
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, this.options.timeoutMs);
     try {
       const doFetch = this.options.fetch ?? globalThis.fetch;
       response = await doFetch(`${this.options.baseUrl}${path}`, {
         headers: { "X-API-Key": this.options.apiKey, Accept: "application/json" },
-        signal: AbortSignal.timeout(this.options.timeoutMs),
+        signal: controller.signal,
         redirect: "error",
         cache: "no-store",
       });
-    } catch (error) {
-      const timedOut = error instanceof DOMException && error.name === "TimeoutError";
+    } catch {
       throw new PlayaApiError(
         timedOut ? "API request timed out" : "API request failed",
         timedOut ? "timeout" : "network",
       );
+    } finally {
+      clearTimeout(timer);
     }
 
     if (detail && response.status === 404) {
