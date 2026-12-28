@@ -1,6 +1,6 @@
 {
   "name": "@prokizzle/playa-data",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Unofficial typed client for the Burning Man Project's public API: events, art, camps and mutant vehicles, validated, size-bounded, with an optional stale-on-error cache.",
   "license": "MIT",
   "author": "Nick Prokesch",
